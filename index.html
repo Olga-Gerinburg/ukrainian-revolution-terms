@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Архів історичних загадок: розпізнай поняття</title>
+  <!-- SVG Favicon: wax seal -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23122B24'/%3E%3Ccircle cx='14' cy='14' r='7' fill='%2318362D' stroke='%23D4A955' stroke-width='2.5'/%3E%3Cline x1='19.2' y1='19.2' x2='25.5' y2='25.5' stroke='%23D4A955' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='%23FAF6EE' opacity='0.7'/%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            baize: '#122B24',
+            'baize-mid': '#18362D',
+            'baize-light': '#21473C',
+            parchment: '#F4EFE6',
+            'parchment-warm': '#F4E6D2',
+            cream: '#FAF6EE',
+            ink: '#1D2421',
+            brass: '#C8963E',
+            'brass-light': '#D4A955',
+            wax: '#8F241E',
+            'wax-deep': '#741C17',
+            'wax-soft': '#F7E7E5',
+            emerald: '#1B6B4F',
+            'emerald-soft': '#E3F2EC',
+          },
+          fontFamily: {
+            sans: ['"IBM Plex Sans"', 'sans-serif'],
+            serif: ['Lora', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #122B24;
+      background-image:
+        radial-gradient(ellipse at top, #1E4438 0%, #122B24 58%, #0C1E19 100%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 4px);
+      color: #FAF6EE;
+      min-height: 100vh;
+    }
+
+    /* Archival Folder Tab effect */
+    .folder-card {
+      position: relative;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .folder-card::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 18px;
+      width: 96px;
+      height: 14px;
+      border-radius: 10px 10px 0 0;
+      background-color: inherit;
+      border: 2px solid;
+      border-color: inherit;
+      border-bottom: none;
+    }
+    .folder-unlocked:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 34px -10px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Parchment document card */
+    .doc-card {
+      background: linear-gradient(180deg, #FAF6EE 0%, #F4EFE6 100%);
+      color: #1D2421;
+      border: 1.5px solid rgba(200, 150, 62, 0.55);
+      box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-enter {
+      animation: fadeSlideUp 0.35s ease-out forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.75) translateY(8px); }
+      60% { opacity: 1; transform: scale(1.08) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatSeal {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.9); }
+      20% { opacity: 1; transform: translate(-50%, -10px) scale(1.06); }
+      80% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -38px) scale(0.95); }
+    }
+    .seal-toast {
+      animation: floatSeal 1.2s ease-out forwards;
+      pointer-events: none;
+    }
+
+    /* Wax seal style */
+    .wax-seal {
+      background: radial-gradient(circle at 30% 30%, #A9322B 0%, #8F241E 65%, #6A1813 100%);
+      box-shadow: inset 0 2px 5px rgba(255, 220, 180, 0.28), inset 0 -2px 5px rgba(0, 0, 0, 0.35), 0 6px 14px rgba(0, 0, 0, 0.35);
+      border: 2px solid #C8963E;
+    }
+
+    /* Stamp effect */
+    .archival-stamp {
+      border: 2px dashed;
+      transform: rotate(-3deg);
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- Top Navigation & Gamification Bar -->
+  <header class="sticky top-0 z-30 bg-[#0E221C]/95 backdrop-blur border-b-2 border-brass/50 shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <button onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-full wax-seal flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+          <svg class="w-5 h-5 text-parchment-warm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.5 16.65a7.5 7.5 0 0011.15 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif font-bold text-sm sm:text-base md:text-lg leading-tight tracking-tight text-cream">
+            Архів історичних загадок
+          </h1>
+          <p class="text-[11px] sm:text-xs text-brass-light/90">Українська революція 1917–1921 років • 10 клас</p>
+        </div>
+      </button>
+
+      <!-- Stats: Seals & Badges -->
+      <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+        <div class="flex items-center gap-1.5 bg-baize-mid border border-brass/45 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cream shadow-inner" title="Здобуті сургучні печатки">
+          <span class="w-4 h-4 rounded-full bg-wax border border-brass-light inline-flex items-center justify-center text-[10px] text-parchment-warm">✦</span>
+          <span id="header-seals">0</span>
+          <span class="text-cream/75 font-normal" id="header-seals-label">печаток</span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-baize-mid border border-brass/45 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cream shadow-inner" title="Закриті архівні справи">
+          <svg class="w-4 h-4 text-brass-light" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          <span id="header-badges">0/5</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main id="app" class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+    <!-- Dynamic views rendered here -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-5xl mx-auto px-4 pb-8 pt-2 text-center text-xs text-cream/60">
+    Створено Ольгою Герінбург + Gemini • «Архів історичних загадок: розпізнай поняття»
+  </footer>
+
+  <!-- Floating Seal Toast Container -->
+  <div id="seal-toast-container" class="fixed top-20 left-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. GAME DATA (Exact content from document — DO NOT alter names/counts)
+    // =========================================================================
+    const GAME_BLOCKS = [
+      {
+        id: 1,
+        title: "Блок 1. Назви держав та державних утворень",
+        shortTitle: "Держави та утворення",
+        badge: "Архіваріус державності",
+        description: "Розрізняй назви державних утворень, що існували на українських землях у 1917–1921 роках.",
+        icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>`,
+        stages: [
+          {
+            name: "Етап 1",
+            items: [
+              {
+                name: "УНР",
+                def: "Назва України часів Центральної Ради та Директорії",
+                exp: "Назва України часів Центральної Ради (після Третього Універсалу) та Директорії. Час існування: листопад 1917 — квітень 1918; грудень 1918 — 1920"
+              },
+              {
+                name: "Українська Держава",
+                def: "Назва України часів Гетьманату",
+                exp: "Назва України часів Гетьманату. Консервативно-монархічна держава на чолі з гетьманом Павлом Скоропадським. Час існування: 29 квітня — 14 грудня 1918"
+              },
+              {
+                name: "ЗУНР",
+                def: "Назва Західноукраїнської народної республіки",
+                exp: "Назва Західноукраїнської народної республіки. Час існування: жовтень / листопад 1918 — січень 1919 та в екзилі"
+              },
+              {
+                name: "ЗО УНР",
+                def: "Назва Західноукраїнської народної республіки після Акту Злуки",
+                exp: "Офіційна назва ЗУНР після проголошення Акта Злуки на правах територіальної автономії у складі соборної УНР."
+              },
+              {
+                name: "УСРР",
+                def: "Назва радянської України",
+                exp: "Назва маріонеткової радянської республіки, створеної більшовиками у січні 1919 року за підтримки військ РСФРР (у 1937 році змінила назву на УРСР)."
+              },
+              {
+                name: "УНР рад",
+                def: "Перша назва радянської України",
+                exp: "Українська Народна Республіка Рад (існувала в грудні 1917 — березні/квітні 1918 років)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "Блок 2. Назви представницьких органів",
+        shortTitle: "Представницькі органи",
+        badge: "Знавець парламентів",
+        description: "Зістав парламенти, ради та з'їзди різних періодів Української революції.",
+        icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 8h20L12 3zM4 8v9m4-9v9m4-9v9m4-9v9m4-9v9M2 20h20"/></svg>`,
+        stages: [
+          {
+            name: "Етап 1",
+            items: [
+              {
+                name: "Українська Центральна Рада",
+                def: "Революційний парламент УНР",
+                exp: "Революційний парламент УНР (березень 1917 — квітень 1918). Очолював Михайло Грушевський"
+              },
+              {
+                name: "Українська Національна Рада",
+                def: "Парламент ЗУНР",
+                exp: "Парламент ЗУНР (із жовтня 1918). Вищий законодавчий орган західноукраїнських земель; президент — Євген Петрушевич."
+              },
+              {
+                name: "Рада Республіки",
+                def: "Передпарламент УНР в екзилі",
+                exp: "Передпарламент УНР в екзилі (лютий — серпень 1921). Законодавчий орган Державного центру УНР в еміграції у польському місті Тарнів."
+              },
+              {
+                name: "Всеукраїнський з'їзд рад",
+                def: "Радянський орган влади",
+                exp: "Радянський орган влади (із грудня 1917). Підконтрольний більшовикам з'їзд (перший відбувся у Харкові 24–25 грудня 1917 на противагу з'їзду в Києві)."
+              },
+              {
+                name: "Трудовий конгрес України",
+                def: "Тимчасовий парламент УНР доби Директорії",
+                exp: "Тимчасовий парламент УНР доби Директорії (січень 1919). Представляв працюючі верстви (без поміщиків і капіталістів); ухвалив закон про «трудову демократію»."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: "Блок 3. Назви органів виконавчої влади",
+        shortTitle: "Виконавча влада",
+        badge: "Експерт урядів",
+        description: "Поділено на 3 етапи: розрізняй секретаріати, ради міністрів та директорії.",
+        icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`,
+        stages: [
+          {
+            name: "Етап 1 з 3: Секретаріати",
+            items: [
+              {
+                name: "Генеральний секретаріат",
+                def: "Перший уряд УЦР",
+                exp: "Уряд УЦР (червень 1917 — січень 1918). Перший автономний уряд України; голова — Володимир Винниченко."
+              },
+              {
+                name: "Державний секретаріат",
+                def: "Уряд ЗУНР",
+                exp: "Уряд ЗУНР (із листопада 1918). Виконавчий орган Західноукраїнської Народної Республіки (міністри називалися державними секретарями); перший голова — Кость Левицький."
+              },
+              {
+                name: "Народний секретаріат",
+                def: "Перший уряд радянської України",
+                exp: "Перший маріонетковий радянський уряд України (створений у Харкові під час першої війни з УНР на противагу Генеральному секретаріату УЦР). Існував протягом 30 грудня 1917 — 18 квітня 1918"
+              }
+            ]
+          },
+          {
+            name: "Етап 2 з 3: Ради міністрів і комісарів",
+            items: [
+              {
+                name: "Рада народних міністрів",
+                def: "Уряд УНР доби Центральної Ради та Директорії",
+                exp: "Уряд УНР (із січня 1918, за Центральної Ради та Директорії). З'явилася після проголошення незалежності IV Універсалом замість Генерального секретаріату; перший голова — Всеволод Голубович."
+              },
+              {
+                name: "Рада міністрів",
+                def: "Уряд Української Держави",
+                exp: "Уряд Української Держави гетьмана П. Скоропадського (квітень — грудень 1918). Консервативний уряд, який очолювали спочатку Федір Лизогуб, згодом – Сергій Гербель."
+              },
+              {
+                name: "Рада народних комісарів",
+                def: "Більшовицький уряд Росії та УСРР",
+                exp: "Більшовицький уряд у Петрограді / Москві на чолі з Володимиром Леніним (створений 8 листопада 1917 року), який ініціював та координував збройну агресію проти УНР. В УСРР таку назву мав утворений 29 січня 1919 року вищий виконавчий орган маріонеткової радянської республіки в Україні на чолі з Християном Раковським."
+              }
+            ]
+          },
+          {
+            name: "Етап 3 з 3: Директорії",
+            items: [
+              {
+                name: "Директорія УНР",
+                def: "Верховний орган УНР",
+                exp: "Верховний орган УНР (листопад 1918 — листопад 1920). Тимчасовий колективний орган (5 членів на чолі з В. Винниченком, згодом С. Петлюрою), що очолив антигетьманське повстання і керував УНР."
+              },
+              {
+                name: "Директорія КНР",
+                def: "Орган влади Кримської Народної Республіки",
+                exp: "Орган влади Кримської Народної Республіки (грудень 1917 — січень 1918). Виконавчий орган кримськотатарського національного уряду на чолі з Номаном Челебіджіханом (розгромлений більшовиками у січні 1918)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: "Блок 4. Співзвучні історичні події та військові операції",
+        shortTitle: "Події та операції",
+        badge: "Хроніст подій",
+        description: "Поділено на 2 етапи: уважно вчитуйся у відтінки значень «Листопадових» подій та «Зимових походів».",
+        icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21l10-10m0 0l4-4 4 4-4 4-4-4zm-4 10H3v-6"/></svg>`,
+        stages: [
+          {
+            name: "Етап 1 з 2: Листопадові події",
+            items: [
+              {
+                name: "Листопадовий чин",
+                def: "Збройне захоплення влади українцями у Львові та Галичині в ніч на 1 листопада 1918 року. Акцент на значенні «подвиг»",
+                exp: "Збройне захоплення влади українцями 1 листопада 1918 року (військовим комітетом Дмитра Вітовського) у Львові та Галичині. Слово «чин» тут уживається в урочистому значенні (як подвиг, велике діло, звершення), підкреслюючи державотворчий характер перевороту. Синонім назви «Листопадовий зрив»."
+              },
+              {
+                name: "Листопадовий зрив",
+                def: "Збройне захоплення влади українцями у Львові та Галичині в ніч на 1 листопада 1918 року. Акцент на значенні «раптовий»",
+                exp: "Збройне перебрання влади українцями 1 листопада 1918 року (військовим комітетом Дмитра Вітовського) у Львові та Галичині. Слово «зрив» означало рішучий спалах, збройне повстання, піднесення. Синонім назви «Листопадовий чин»."
+              },
+              {
+                name: "Листопадовий рейд",
+                def: "Другий зимовий похід Армії УНР",
+                exp: "Останній партизанський рейд добровольчих груп Армії УНР (Юрія Тютюнника) з Польщі в радянську Україну (завершився трагедією під Базаром). Синонім назви «Другий зимовий похід». Тривав у жовтні – листопаді 1921 року."
+              }
+            ]
+          },
+          {
+            name: "Етап 2 з 2: Зимові походи",
+            items: [
+              {
+                name: "Перший зимовий похід",
+                def: "Рейд регулярної Армії УНР тилами білогвардійців Денікіна та більшовиків із «Чотирикутника смерті»",
+                exp: "Рейд регулярної Армії УНР (Михайла Омеляновича-Павленка) тилами білогвардійців Денікіна та більшовиків із «Чотирикутника смерті». Тривав з грудня 1919 року до травня 1920 року."
+              },
+              {
+                name: "Другий зимовий похід",
+                def: "Партизанський рейд добровольчих груп Армії УНР з Польщі в радянську Україну",
+                exp: "Останній партизанський рейд добровольчих груп Армії УНР (Юрія Тютюнника) з Польщі в радянську Україну (завершився трагедією під Базаром). Синонім назви «Листопадовий рейд». Тривав у жовтні – листопаді 1921 року."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: "Блок 5. Мирні договори та міжнародні угоди",
+        shortTitle: "Договори та угоди",
+        badge: "Дипломат архіву",
+        description: "Поділено на 2 етапи: розрізни Брестські мири та польсько-українсько-радянські договори.",
+        icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`,
+        stages: [
+          {
+            name: "Етап 1 з 2: Брест-Литовські договори",
+            items: [
+              {
+                name: "Брест-Литовський (Берестейський) мирний договір від 9 лютого 1918",
+                def: "Мирний договір УНР (Центральної Ради) із державами Четверного союзу",
+                exp: "Мирний договір УНР (Центральної Ради) із державами Четверного союзу (Німеччиною, Австро-Угорщиною та ін.), за яким УНР отримала міжнародне визнання й військову допомогу проти більшовиків."
+              },
+              {
+                name: "Брест-Литовський (Берестейський) мирний договір від березня 1918",
+                def: "Сепаратний мир радянської Росії (більшовиків) із державами Четверного союзу",
+                exp: "Сепаратний мир радянської Росії (більшовиків) із державами Четверного союзу, за яким РСФРР вийшла з Першої світової війни та зобов'язалася визнати УНР і вивести свої війська з України."
+              }
+            ]
+          },
+          {
+            name: "Етап 2 з 2: Варшава та Рига",
+            items: [
+              {
+                name: "Варшавський договір",
+                def: "Союзний договір Директорії УНР з Польщею проти більшовиків",
+                exp: "Союзний договір Директорії УНР (С. Петлюри) з Польщею (Ю. Пілсудським) проти більшовиків ціною відмови УНР від Східної Галичини та Західної Волині. Укладений 21 квітня 1920 року."
+              },
+              {
+                name: "Ризький мирний договір",
+                def: "Сепаратний мир Польщі з РСФРР та УСРР",
+                exp: "Сепаратний мир Польщі з РСФРР та УСРР (без участі УНР), яким західноукраїнські землі поділили по річці Збруч і ліквідували Варшавський договір. Укладений 18 березня 1921 року."
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT
+    // =========================================================================
+    let state = {
+      seals: 0,
+      unlockedUpTo: 1,
+      completedBlocks: {},
+      currentView: 'home',
+      activeBlockId: null,
+      activeStageIdx: 0,
+      questionOrder: [],
+      currentQIdx: 0,
+      shuffledOptions: [],
+      answered: false,
+      selectedOption: null,
+      stageCorrect: 0,
+      stageSeals: 0,
+      blockCorrect: 0,
+      blockTotal: 0,
+      blockSeals: 0,
+      blockFlawlessCount: 0,
+      studentName: '',
+      archiveReturnView: 'home'
+    };
+
+    function pluralSeals(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return 'печатка';
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'печатки';
+      return 'печаток';
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getTotalQuestionsCount() {
+      return GAME_BLOCKS.reduce((sum, b) => sum + b.stages.reduce((s, st) => s + st.items.length, 0), 0);
+    }
+
+    function getBlockTotalQuestions(block) {
+      return block.stages.reduce((s, st) => s + st.items.length, 0);
+    }
+
+    function updateHeader() {
+      document.getElementById('header-seals').textContent = state.seals;
+      document.getElementById('header-seals-label').textContent = pluralSeals(state.seals);
+      const completedCount = Object.keys(state.completedBlocks).length;
+      document.getElementById('header-badges').textContent = `${completedCount}/5`;
+    }
+
+    function showSealToast(text) {
+      const container = document.getElementById('seal-toast-container');
+      const el = document.createElement('div');
+      el.className = 'seal-toast px-4 py-1.5 rounded-full bg-wax text-parchment-warm font-bold text-sm shadow-xl border border-brass-light';
+      el.textContent = text;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 1250);
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & GAME FLOW
+    // =========================================================================
+    function goHome() {
+      state.currentView = 'home';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startBlock(blockId) {
+      if (blockId > state.unlockedUpTo) return;
+      const block = GAME_BLOCKS.find(b => b.id === blockId);
+      state.activeBlockId = blockId;
+      state.activeStageIdx = 0;
+      state.blockCorrect = 0;
+      state.blockTotal = getBlockTotalQuestions(block);
+      state.blockSeals = 0;
+      state.blockFlawlessCount = 0;
+      startStage(0);
+    }
+
+    function startStage(stageIdx) {
+      const block = GAME_BLOCKS.find(b => b.id === state.activeBlockId);
+      const stage = block.stages[stageIdx];
+      state.activeStageIdx = stageIdx;
+      state.questionOrder = shuffle(stage.items.map((_, i) => i));
+      state.currentQIdx = 0;
+      state.stageCorrect = 0;
+      state.stageSeals = 0;
+      prepareQuestion();
+      state.currentView = 'quiz';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prepareQuestion() {
+      const block = GAME_BLOCKS.find(b => b.id === state.activeBlockId);
+      const stage = block.stages[state.activeStageIdx];
+      state.shuffledOptions = shuffle(stage.items.map(it => it.name));
+      state.answered = false;
+      state.selectedOption = null;
+    }
+
+    function selectAnswer(chosenName) {
+      if (state.answered) return;
+      const block = GAME_BLOCKS.find(b => b.id === state.activeBlockId);
+      const stage = block.stages[state.activeStageIdx];
+      const itemIdx = state.questionOrder[state.currentQIdx];
+      const currentItem = stage.items[itemIdx];
+
+      state.answered = true;
+      state.selectedOption = chosenName;
+
+      if (chosenName === currentItem.name) {
+        state.stageCorrect += 1;
+        state.blockCorrect += 1;
+        state.stageSeals += 1;
+        state.blockSeals += 1;
+        if (!state.completedBlocks[block.id]) {
+          state.seals += 1;
+        }
+        showSealToast('+1 печатка ✦');
+        updateHeader();
+      }
+      render();
+    }
+
+    function nextQuestion() {
+      const block = GAME_BLOCKS.find(b => b.id === state.activeBlockId);
+      const stage = block.stages[state.activeStageIdx];
+
+      if (state.currentQIdx + 1 < stage.items.length) {
+        state.currentQIdx += 1;
+        prepareQuestion();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const isFlawless = state.stageCorrect === stage.items.length;
+        if (isFlawless) {
+          state.blockFlawlessCount += 1;
+        }
+        if (block.stages.length > 1) {
+          state.currentView = 'stage-summary';
+        } else {
+          finishBlock();
+        }
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function proceedFromStageSummary() {
+      const block = GAME_BLOCKS.find(b => b.id === state.activeBlockId);
+      if (state.activeStageIdx + 1 < block.stages.length) {
+        startStage(state.activeStageIdx + 1);
+      } else {
+        finishBlock();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function finishBlock() {
+      const block = GAME_BLOCKS.find(b => b.id === state.activeBlockId);
+      const prev = state.completedBlocks[block.id];
+      if (!prev) {
+        state.completedBlocks[block.id] = {
+          correct: state.blockCorrect,
+          total: state.blockTotal,
+          sealsEarned: state.blockSeals,
+          flawlessStages: state.blockFlawlessCount
+        };
+      } else {
+        state.completedBlocks[block.id] = {
+          correct: Math.max(prev.correct, state.blockCorrect),
+          total: state.blockTotal,
+          sealsEarned: Math.max(prev.sealsEarned, state.blockSeals),
+          flawlessStages: Math.max(prev.flawlessStages, state.blockFlawlessCount)
+        };
+      }
+      if (block.id >= state.unlockedUpTo && block.id < 5) {
+        state.unlockedUpTo = block.id + 1;
+      }
+      state.currentView = 'block-summary';
+      updateHeader();
+    }
+
+    function openArchive(blockId, returnView = 'home') {
+      state.activeBlockId = blockId;
+      state.archiveReturnView = returnView;
+      state.currentView = 'archive';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openFinalScreen() {
+      state.currentView = 'final';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStudentName(val) {
+      state.studentName = val;
+    }
+
+    function restartGame() {
+      state = {
+        seals: 0,
+        unlockedUpTo: 1,
+        completedBlocks: {},
+        currentView: 'home',
+        activeBlockId: null,
+        activeStageIdx: 0,
+        questionOrder: [],
+        currentQIdx: 0,
+        shuffledOptions: [],
+        answered: false,
+        selectedOption: null,
+        stageCorrect: 0,
+        stageSeals: 0,
+        blockCorrect: 0,
+        blockTotal: 0,
+        blockSeals: 0,
+        blockFlawlessCount: 0,
+        studentName: '',
+        archiveReturnView: 'home'
+      };
+      updateHeader();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 4. VIEW RENDERERS
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      switch (state.currentView) {
+        case 'home': app.innerHTML = renderHome(); break;
+        case 'quiz': app.innerHTML = renderQuiz(); break;
+        case 'stage-summary': app.innerHTML = renderStageSummary(); break;
+        case 'block-summary': app.innerHTML = renderBlockSummary(); break;
+        case 'archive': app.innerHTML = renderArchive(); break;
+        case 'final': app.innerHTML = renderFinal(); break;
+      }
+    }
+
+    function renderHome() {
+      const completedCount = Object.keys(state.completedBlocks).length;
+      const allDone = completedCount === 5;
+      const totalQ = getTotalQuestionsCount();
+      const totalCorrect = Object.values(state.completedBlocks).reduce((s, r) => s + r.correct, 0);
+
+      const foldersHtml = GAME_BLOCKS.map(block => {
+        const isUnlocked = block.id <= state.unlockedUpTo;
+        const doneData = state.completedBlocks[block.id];
+        const isCompleted = Boolean(doneData);
+        const totalBlockQ = getBlockTotalQuestions(block);
+
+        const accentBorder = isCompleted
+          ? 'border-brass bg-parchment text-ink'
+          : isUnlocked
+          ? 'border-brass/70 bg-cream text-ink'
+          : 'border-brass/30 bg-[#DCD5C7]/85 text-ink/75 opacity-80';
+
+        const iconBg = isCompleted
+          ? 'bg-emerald text-cream'
+          : isUnlocked
+          ? 'bg-baize text-brass-light'
+          : 'bg-ink/10 text-ink/45';
+
+        return `
+          <div class="folder-card ${accentBorder} ${isUnlocked ? 'folder-unlocked cursor-pointer' : 'cursor-not-allowed'} border-2 rounded-2xl p-5 pt-6 flex flex-col justify-between mt-3 shadow-lg"
+               ${isUnlocked ? `onclick="startBlock(${block.id})"` : ''}>
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-3">
+                <div class="w-12 h-12 rounded-xl ${iconBg} flex items-center justify-center shrink-0 shadow-sm">
+                  ${block.icon}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${isCompleted ? `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-soft text-emerald text-[11px] font-bold border border-emerald/25">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                      Пройдено
+                    </span>
+                  ` : isUnlocked ? `
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-wax-soft text-wax text-[11px] font-bold border border-wax/25">
+                      Відкрито
+                    </span>
+                  ` : `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-ink/10 text-ink/55 text-[11px] font-semibold">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                      Закрито
+                    </span>
+                  `}
+                </div>
+              </div>
+
+              <div class="text-[11px] font-bold uppercase tracking-wider text-wax mb-1">
+                Архівна справа №${block.id}
+              </div>
+              <h3 class="font-serif font-bold text-ink text-base sm:text-lg leading-snug mb-2">
+                ${block.title.replace(/^Блок \d+\.\s*/, '')}
+              </h3>
+              <p class="text-xs sm:text-sm text-ink/75 leading-relaxed mb-4">
+                ${block.description}
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-brass/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 text-ink/70 font-medium">
+                <span>${block.stages.length} ${block.stages.length === 1 ? 'етап' : 'етапи'}</span>
+                <span>•</span>
+                <span>${totalBlockQ} понять</span>
+              </div>
+              ${isCompleted ? `
+                <button onclick="event.stopPropagation(); openArchive(${block.id}, 'home')"
+                        class="inline-flex items-center gap-1 text-wax font-semibold hover:underline">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                  Довідка
+                </button>
+              ` : isUnlocked ? `
+                <span class="text-baize font-bold">Почати →</span>
+              ` : `
+                <span class="text-ink/45">Завершіть Блок ${block.id - 1}</span>
+              `}
+            </div>
+            ${isCompleted ? `
+              <div class="mt-2.5 flex items-center justify-between text-[11px] bg-parchment-warm/80 rounded-lg px-2.5 py-1.5 text-ink/85 border border-brass/30">
+                <span>Відзнака: <strong class="text-ink">${block.badge}</strong></span>
+                <span class="font-bold text-emerald">${doneData.correct}/${doneData.total}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <section class="animate-enter">
+          <!-- Hero Banner -->
+          <div class="doc-card rounded-3xl p-6 sm:p-8 mb-8 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-wax-soft text-wax text-xs font-bold mb-3 border border-wax/20">
+                  <span>📂 Історичне розслідування</span>
+                  <span>•</span>
+                  <span>1917–1921 рр.</span>
+                </div>
+                <h2 class="font-serif font-bold text-2xl sm:text-3xl text-ink leading-tight mb-3">
+                  Розпізнай співзвучні поняття доби Української революції
+                </h2>
+                <p class="text-sm sm:text-base text-ink/80 leading-relaxed">
+                  Відкривай архівні папки по черзі. На кожне визначення дається <strong class="text-ink">одна спроба</strong>:
+                  за правильну відповідь отримуєш <strong class="text-wax">+1 печатку</strong>, а після завершення блоку відкриється
+                  підсумкова довідка <strong class="text-ink">«Розплутаний архів»</strong>.
+                </p>
+              </div>
+              <div class="flex flex-col items-start md:items-end gap-2 shrink-0">
+                <div class="bg-parchment-warm/70 border border-brass/50 rounded-2xl px-4 py-3 text-center min-w-[170px]">
+                  <div class="text-xs text-ink/70 font-medium mb-0.5">Прогрес архіву</div>
+                  <div class="font-serif font-bold text-2xl text-ink">${completedCount} <span class="text-base text-ink/45">/ 5</span></div>
+                  <div class="w-full h-2 bg-ink/10 rounded-full overflow-hidden mt-2">
+                    <div class="h-full bg-emerald rounded-full transition-all duration-500" style="width:${(completedCount / 5) * 100}%"></div>
+                  </div>
+                </div>
+                ${allDone ? `
+                  <button onclick="openFinalScreen()" class="w-full px-4 py-2.5 rounded-xl bg-wax text-cream text-xs sm:text-sm font-bold shadow border border-brass/60 hover:bg-wax-deep transition">
+                    🏆 Сертифікат майстра
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Folders Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+            ${foldersHtml}
+          </div>
+
+          <!-- Badges Tray -->
+          <div class="doc-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-serif font-bold text-ink text-sm sm:text-base">Колекція архівних відзнак</h3>
+              <p class="text-xs text-ink/70">Пройди всі 5 блоків, щоб отримати звання <strong>«Майстер історичного розпізнавання»</strong>.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${GAME_BLOCKS.map(b => {
+                const earned = Boolean(state.completedBlocks[b.id]);
+                return `
+                  <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition
+                              ${earned ? 'bg-wax text-cream border-brass shadow-sm' : 'bg-parchment-warm/60 text-ink/45 border-ink/15'}">
+                    <span>${earned ? '✦' : '○'}</span>
+                    <span class="hidden sm:inline">${b.badge}</span>
+                    <span class="sm:hidden">Б${b.id}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          ${allDone ? `
+            <div class="mt-4 text-center text-xs text-cream/80">
+              Загальний результат: <strong>${totalCorrect} з ${totalQ}</strong> правильних відповідей • <strong>${state.seals} ${pluralSeals(state.seals)}</strong>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function renderQuiz() {
+      const block = GAME_BLOCKS.find(b => b.id === state.activeBlockId);
+      const stage = block.stages[state.activeStageIdx];
+      const itemIdx = state.questionOrder[state.currentQIdx];
+      const currentItem = stage.items[itemIdx];
+      const totalInStage = stage.items.length;
+      const progressPct = ((state.currentQIdx + (state.answered ? 1 : 0)) / totalInStage) * 100;
+      const isCorrect = state.answered && state.selectedOption === currentItem.name;
+
+      const optionsHtml = state.shuffledOptions.map(optName => {
+        let btnClass = "bg-cream border-brass/45 text-ink hover:border-brass hover:bg-parchment-warm cursor-pointer shadow-md";
+        let icon = `<span class="w-6 h-6 rounded-full border-2 border-ink/25 shrink-0 flex items-center justify-center text-xs font-bold text-ink/55">?</span>`;
+
+        if (state.answered) {
+          if (optName === currentItem.name) {
+            btnClass = "bg-emerald-soft border-emerald text-ink ring-2 ring-emerald/35 cursor-default shadow-md";
+            icon = `<span class="w-6 h-6 rounded-full bg-emerald text-white shrink-0 flex items-center justify-center">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    </span>`;
+          } else if (optName === state.selectedOption && !isCorrect) {
+            btnClass = "bg-wax-soft border-wax text-ink animate-shake cursor-default shadow-md";
+            icon = `<span class="w-6 h-6 rounded-full bg-wax text-white shrink-0 flex items-center justify-center">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </span>`;
+          } else {
+            btnClass = "bg-parchment/60 border-ink/15 text-ink/50 cursor-default";
+            icon = `<span class="w-6 h-6 rounded-full border border-ink/15 shrink-0"></span>`;
+          }
+        }
+
+        const safeOpt = optName.replace(/'/g, "\'");
+        return `
+          <button type="button"
+                  ${state.answered ? 'disabled' : `onclick="selectAnswer('${safeOpt}')"`}
+                  class="w-full text-left p-4 rounded-xl border-2 transition-all duration-150 flex items-center gap-3 font-semibold text-sm sm:text-base ${btnClass}">
+            ${icon}
+            <span class="leading-snug">${optName}</span>
+          </button>
+        `;
+      }).join('');
+
+      let feedbackHtml = '';
+      if (state.answered) {
+        const chosenItem = !isCorrect ? stage.items.find(i => i.name === state.selectedOption) : null;
+        if (isCorrect) {
+          feedbackHtml = `
+            <div class="mt-6 rounded-2xl border-2 border-emerald/45 bg-emerald-soft text-ink p-5 animate-pop shadow-lg">
+              <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-full bg-emerald text-white flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  </div>
+                  <div>
+                    <div class="font-bold text-emerald text-base">Правильно! +1 печатка</div>
+                    <div class="text-xs text-ink/75">Ви точно розпізнали історичне поняття з першої спроби.</div>
+                  </div>
+                </div>
+                <span class="archival-stamp px-2.5 py-1 text-[11px] font-extrabold uppercase text-emerald border-emerald rounded-md">
+                  ПІДТВЕРДЖЕНО
+                </span>
+              </div>
+              <p class="mt-3 text-sm text-ink/90 leading-relaxed bg-cream/85 rounded-xl p-3 border border-emerald/20">
+                <strong>${currentItem.name}:</strong> ${currentItem.exp}
+              </p>
+              <div class="mt-4 flex justify-end">
+                <button onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-baize text-cream font-bold text-sm hover:bg-baize-light transition shadow border border-brass/50">
+                  ${state.currentQIdx + 1 < totalInStage ? 'Далі →' : 'Завершити етап →'}
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          feedbackHtml = `
+            <div class="mt-6 rounded-2xl border-2 border-wax/45 bg-wax-soft text-ink p-5 animate-enter shadow-lg">
+              <div class="flex items-start justify-between gap-3 flex-wrap mb-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-full bg-wax text-white flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                  </div>
+                  <div>
+                    <div class="font-bold text-wax text-base">Не зовсім так • 0 печаток</div>
+                    <div class="text-xs text-ink/80">Правильна відповідь: <strong class="text-ink">${currentItem.name}</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 text-sm leading-relaxed">
+                <div class="bg-cream/90 rounded-xl p-3.5 border border-emerald/30">
+                  <div class="text-xs font-bold uppercase tracking-wider text-emerald mb-1">✓ Чому правильний варіант — «${currentItem.name}»</div>
+                  <p class="text-ink/85">${currentItem.exp}</p>
+                </div>
+                ${chosenItem ? `
+                  <div class="bg-cream/85 rounded-xl p-3.5 border border-wax/30">
+                    <div class="text-xs font-bold uppercase tracking-wider text-wax mb-1">✕ Чому не підходить «${chosenItem.name}»</div>
+                    <p class="text-ink/85"><strong>${chosenItem.name}</strong> — це «${chosenItem.def}». ${chosenItem.exp}</p>
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="mt-4 flex justify-end">
+                <button onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-baize text-cream font-bold text-sm hover:bg-baize-light transition shadow border border-brass/50">
+                  ${state.currentQIdx + 1 < totalInStage ? 'Далі →' : 'Завершити етап →'}
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      return `
+        <section class="max-w-3xl mx-auto animate-enter">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <button onclick="goHome()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-cream/80 hover:text-brass-light transition">
+              ← До архівних папок
+            </button>
+            <div class="text-xs font-bold text-baize bg-parchment-warm px-3 py-1 rounded-full border border-brass/60">
+              ${block.stages.length > 1 ? stage.name : `Блок ${block.id} • ${block.shortTitle}`}
+            </div>
+          </div>
+
+          <div class="mb-5">
+            <div class="flex items-center justify-between text-xs font-semibold text-cream/80 mb-1.5">
+              <span>Запитання ${state.currentQIdx + 1} з ${totalInStage}</span>
+              <span>Правильних у етапі: ${state.stageCorrect}</span>
+            </div>
+            <div class="w-full h-2.5 bg-cream/15 rounded-full overflow-hidden border border-brass/25">
+              <div class="h-full bg-brass-light rounded-full transition-all duration-300" style="width:${progressPct}%"></div>
+            </div>
+          </div>
+
+          <div class="doc-card rounded-3xl p-6 sm:p-8 mb-6">
+            <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-wax mb-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.5 16.65a7.5 7.5 0 0011.15 0z" />
+              </svg>
+              Архівна картка визначення
+            </div>
+            <p class="font-serif text-lg sm:text-xl md:text-2xl font-bold text-ink leading-relaxed">
+              «${currentItem.def}»
+            </p>
+            <p class="mt-3 text-xs text-ink/60">
+              Оберіть відповідну назву поняття серед варіантів нижче (лише 1 спроба).
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${optionsHtml}
+          </div>
+
+          ${feedbackHtml}
+        </section>
+      `;
+    }
+
+    function renderStageSummary() {
+      const block = GAME_BLOCKS.find(b => b.id === state.activeBlockId);
+      const stage = block.stages[state.activeStageIdx];
+      const total = stage.items.length;
+      const isFlawless = state.stageCorrect === total;
+      const hasNextStage = state.activeStageIdx + 1 < block.stages.length;
+
+      return `
+        <section class="max-w-2xl mx-auto animate-enter">
+          <div class="doc-card rounded-3xl p-6 sm:p-8 text-center">
+            <div class="w-16 h-16 mx-auto rounded-full ${isFlawless ? 'wax-seal text-parchment-warm' : 'bg-emerald text-white'} flex items-center justify-center mb-4 shadow-md">
+              ${isFlawless
+                ? `<svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`
+                : `<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
+              }
+            </div>
+
+            <div class="text-xs font-bold uppercase tracking-wider text-wax mb-1">${block.title}</div>
+            <h2 class="font-serif font-bold text-2xl text-ink mb-2">${stage.name} завершено!</h2>
+
+            ${isFlawless ? `
+              <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-wax-soft text-wax border border-wax/30 text-xs sm:text-sm font-bold mb-5">
+                ★ Бездоганне проходження етапу!
+              </div>
+            ` : ''}
+
+            <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto my-6">
+              <div class="bg-parchment-warm/70 rounded-2xl p-4 border border-brass/40">
+                <div class="text-xs text-ink/70 mb-1">Правильно</div>
+                <div class="font-serif font-bold text-2xl text-ink">${state.stageCorrect}/${total}</div>
+              </div>
+              <div class="bg-parchment-warm/70 rounded-2xl p-4 border border-brass/40">
+                <div class="text-xs text-ink/70 mb-1">Печатки за етап</div>
+                <div class="font-serif font-bold text-2xl text-wax">+${state.stageSeals}</div>
+              </div>
+            </div>
+
+            <button onclick="proceedFromStageSummary()" class="px-8 py-3 rounded-xl bg-baize text-cream font-bold text-sm sm:text-base hover:bg-baize-light transition shadow-lg border border-brass/60">
+              ${hasNextStage ? `Перейти до наступного етапу →` : `Підсумки блоку →`}
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderBlockSummary() {
+      const block = GAME_BLOCKS.find(b => b.id === state.activeBlockId);
+      const isLastBlock = block.id === 5;
+      const flawlessAny = state.blockFlawlessCount > 0;
+
+      return `
+        <section class="max-w-2xl mx-auto animate-enter">
+          <div class="doc-card rounded-3xl p-6 sm:p-8 text-center">
+            <div class="w-20 h-20 mx-auto rounded-full wax-seal text-parchment-warm flex items-center justify-center mb-4 animate-pop">
+              ${block.icon}
+            </div>
+
+            <div class="text-xs font-bold uppercase tracking-widest text-wax mb-1">Архівну справу №${block.id} закрито</div>
+            <h2 class="font-serif font-bold text-2xl sm:text-3xl text-ink mb-2">
+              ${block.title}
+            </h2>
+
+            <div class="inline-flex flex-wrap items-center justify-center gap-2 my-3">
+              <span class="px-4 py-1.5 rounded-full bg-wax text-cream text-xs sm:text-sm font-bold shadow border border-brass/60">
+                ✦ Відзнака: «${block.badge}»
+              </span>
+              ${flawlessAny ? `
+                <span class="px-3.5 py-1.5 rounded-full bg-emerald-soft text-emerald border border-emerald/30 text-xs sm:text-sm font-bold">
+                  ★ Бездоганні етапи: ${state.blockFlawlessCount}
+                </span>
+              ` : ''}
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto my-6">
+              <div class="bg-parchment-warm/70 rounded-2xl p-4 border border-brass/40">
+                <div class="text-xs text-ink/70 mb-1">З першої спроби</div>
+                <div class="font-serif font-bold text-2xl text-ink">${state.blockCorrect}/${state.blockTotal}</div>
+              </div>
+              <div class="bg-parchment-warm/70 rounded-2xl p-4 border border-brass/40">
+                <div class="text-xs text-ink/70 mb-1">Отримано печаток</div>
+                <div class="font-serif font-bold text-2xl text-wax">+${state.blockSeals}</div>
+              </div>
+            </div>
+
+            <p class="text-sm text-ink/80 mb-6 max-w-md mx-auto">
+              Щоб остаточно закріпити відмінності між співзвучними поняттями, відкрийте підсумкову довідку <strong>«Розплутаний архів»</strong>.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button onclick="openArchive(${block.id}, 'block-summary')"
+                      class="w-full sm:w-auto px-6 py-3 rounded-xl bg-wax text-cream font-bold text-sm hover:bg-wax-deep transition shadow border border-brass/50">
+                📖 Відкрити «Розплутаний архів»
+              </button>
+              ${isLastBlock ? `
+                <button onclick="openFinalScreen()"
+                        class="w-full sm:w-auto px-6 py-3 rounded-xl bg-brass text-baize font-bold text-sm hover:bg-brass-light transition shadow">
+                  🏆 Отримати звання
+                </button>
+              ` : `
+                <button onclick="goHome()"
+                        class="w-full sm:w-auto px-6 py-3 rounded-xl bg-baize text-cream font-bold text-sm hover:bg-baize-light transition shadow border border-brass/50">
+                  До наступної папки →
+                </button>
+              `}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderArchive() {
+      const block = GAME_BLOCKS.find(b => b.id === state.activeBlockId);
+      const isLastBlock = block.id === 5;
+      const allItems = block.stages.flatMap(st =>
+        st.items.map(item => ({ ...item, stageLabel: block.stages.length > 1 ? st.name : null }))
+      );
+
+      const cardsHtml = allItems.map((item, idx) => `
+        <div class="doc-card rounded-2xl p-5">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+            <h3 class="font-serif font-bold text-ink text-base sm:text-lg">
+              ${idx + 1}. ${item.name}
+            </h3>
+            ${item.stageLabel ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-parchment-warm text-wax border border-brass/40">${item.stageLabel}</span>` : ''}
+          </div>
+          <div class="text-sm font-semibold text-emerald mb-2">
+            ${item.def}
+          </div>
+          <p class="text-sm text-ink/85 leading-relaxed bg-parchment-warm/60 rounded-xl p-3 border border-brass/25">
+            ${item.exp}
+          </p>
+        </div>
+      `).join('');
+
+      return `
+        <section class="max-w-4xl mx-auto animate-enter">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <button onclick="goHome()" class="inline-flex items-center gap-1.5 text-sm font-semibold text-cream/80 hover:text-brass-light transition">
+              ← До архівних папок
+            </button>
+            <span class="px-3 py-1 rounded-full bg-parchment-warm text-baize text-xs font-bold border border-brass/60">
+              Підсумкова довідка
+            </span>
+          </div>
+
+          <div class="doc-card rounded-3xl p-6 sm:p-8 mb-6">
+            <div class="flex items-center gap-3 mb-2">
+              <div class="w-11 h-11 rounded-full wax-seal text-parchment-warm flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              </div>
+              <div>
+                <h2 class="font-serif font-bold text-xl sm:text-2xl text-ink">«Розплутаний архів»</h2>
+                <p class="text-xs sm:text-sm text-ink/70">${block.title}</p>
+              </div>
+            </div>
+            <p class="text-sm text-ink/80 mt-2">
+              Усі поняття цього блоку зібрані разом із короткими визначеннями та історичним контекстом для остаточного закріплення.
+            </p>
+          </div>
+
+          <div class="space-y-4 mb-8">
+            ${cardsHtml}
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            ${isLastBlock && Object.keys(state.completedBlocks).length === 5 ? `
+              <button onclick="openFinalScreen()" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-brass text-baize font-bold text-sm hover:bg-brass-light transition shadow">
+                🏆 Перейти до фінального сертифіката
+              </button>
+            ` : ''}
+            <button onclick="goHome()" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-cream text-baize font-bold text-sm hover:bg-parchment-warm transition shadow border border-brass/50">
+              Повернутися до архівних папок
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderFinal() {
+      const totalQ = getTotalQuestionsCount();
+      const totalCorrect = Object.values(state.completedBlocks).reduce((s, r) => s + r.correct, 0);
+
+      return `
+        <section class="max-w-3xl mx-auto animate-enter">
+          <div class="doc-card rounded-3xl p-6 sm:p-10 text-center border-2 border-brass relative overflow-hidden">
+            <div class="w-24 h-24 mx-auto rounded-full wax-seal text-parchment-warm flex items-center justify-center mb-5 animate-pop">
+              <svg class="w-12 h-12" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+              </svg>
+            </div>
+
+            <div class="text-xs font-bold uppercase tracking-[0.2em] text-wax mb-2">
+              Свідоцтво Архівного Бюро
+            </div>
+            <h2 class="font-serif font-bold text-2xl sm:text-4xl text-ink leading-tight mb-3">
+              «Майстер історичного розпізнавання»
+            </h2>
+
+            <div class="max-w-md mx-auto mb-5">
+              <label for="student-name-input" class="block text-xs font-semibold text-ink/70 mb-1.5">
+                Впишіть ім’я та прізвище (та клас) перед скриншотом:
+              </label>
+              <input id="student-name-input"
+                     type="text"
+                     value="${state.studentName.replace(/"/g, '&quot;')}"
+                     oninput="updateStudentName(this.value)"
+                     placeholder="Наприклад: Іваненко Олена, 10-А"
+                     class="w-full text-center font-serif font-bold text-base sm:text-lg text-ink bg-cream border-2 border-brass/50 focus:border-brass focus:outline-none rounded-xl px-4 py-2.5 shadow-inner placeholder:font-sans placeholder:font-normal placeholder:text-ink/40" />
+            </div>
+
+            <p class="text-sm sm:text-base text-ink/80 max-w-xl mx-auto mb-8">
+              Вітаємо! Ви успішно розплутали всі 5 архівних справ теми «Українська революція 1917–1921 років» та довели вміння точно розрізняти співзвучні історичні поняття.
+            </p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-lg mx-auto mb-8">
+              <div class="bg-parchment-warm/75 rounded-2xl p-4 border border-brass/40">
+                <div class="text-xs text-ink/70 mb-1">Зібрано печаток</div>
+                <div class="font-serif font-bold text-2xl text-wax">${state.seals}</div>
+              </div>
+              <div class="bg-parchment-warm/75 rounded-2xl p-4 border border-brass/40">
+                <div class="text-xs text-ink/70 mb-1">Точність</div>
+                <div class="font-serif font-bold text-2xl text-ink">${totalCorrect}/${totalQ}</div>
+              </div>
+              <div class="bg-parchment-warm/75 rounded-2xl p-4 border border-brass/40 col-span-2 sm:col-span-1">
+                <div class="text-xs text-ink/70 mb-1">Відзнаки</div>
+                <div class="font-serif font-bold text-2xl text-emerald">5 / 5</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-8">
+              ${GAME_BLOCKS.map(b => `
+                <button onclick="openArchive(${b.id}, 'final')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-wax text-cream text-xs font-bold shadow border border-brass/50 hover:bg-wax-deep transition">
+                  ✦ ${b.badge}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button onclick="goHome()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-baize text-cream font-bold text-sm hover:bg-baize-light transition shadow border border-brass/50">
+                Переглянути папки та довідки
+              </button>
+              <button onclick="restartGame()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-cream border-2 border-brass/60 text-ink font-bold text-sm hover:bg-parchment-warm transition">
+                Пройти гру спочатку
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    window.onload = function () {
+      updateHeader();
+      render();
+    };
+  </script>
+</body>
+</html>
